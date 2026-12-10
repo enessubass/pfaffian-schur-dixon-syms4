@@ -1,0 +1,414 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Universal 20x20 -> 12x12 Skew-Symmetric Pfaffian-Schur Reduction of the Semaev S_4 Dixon Matrix and Overflow-Free 30-Bit NEON Elimination over F_{q^3}},
+  pdfauthor={Enes Subas}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Fqt}{\mathbb{F}_{q^3}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\SymS}{\mathrm{SymS}_4}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\degT}{\deg_t}
+
+\title{\textbf{Universal $20\times 20 \to 12\times 12$ Skew-Symmetric Pfaffian--Schur Reduction of the Semaev $S_4$ Dixon Matrix and Overflow-Free 30-Bit NEON Elimination over $\mathbb{F}_{q^3}$}}
+
+\author{Enes Subas\\
+  \small Independent Cryptography Researcher\\
+  \small\url{https://github.com/enessubass/pfaffian-schur-dixon-syms4}}
+\date{2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Index calculus for the Elliptic Curve Discrete Logarithm Problem (ECDLP) over cubic extension fields $\Fqt$ reduces relation search to solving the Weil-restricted symmetric $4$-th Semaev summation polynomial system $\SymS(e_1,e_2,e_3; x_R) = 0$ of total degree $(4,4,4)$ and B\'ezout bound $64$. We establish two algebraic and systems-level results together with a formal machine-checked verification in pure Lean~4.36.0.
+
+First, we prove that the Kapur--Saxena--Yang (KSY) $20\times 20$ Dixon resultant matrix $D_{20}(t)$ of $\SymS$ admits an \emph{exact, universal} $20\times 20 \to 12\times 12$ static Schur collapse driven by a block-lower-triangular $8\times 8$ pivot submatrix $D_{11}(t)$ whose three diagonal blocks $A_{2\times 2}$, $B_{4\times 4}$, and $C_{2\times 2}$ are constant ($\degT = 0$) and skew-symmetric ($M^\top = -M$). Inverting $D_{11}$ requires only $3$ scalar inversions ($a_{01}^{-1}, \Pf(B)^{-1}, c_{01}^{-1}$), preserves $\deg\det S_{12} = 64$ with zero spurious factors, reduces cubic Gaussian elimination cost by $4.63\times$ ($20^3/12^3$), compresses dynamic entries from $348$ to $144$ ($-58.62\%$), and shrinks the finite-difference total degree budget from $1{,}304$ to $768$ ($-41.10\%$). Crucially, this collapse is \emph{not} restricted to $j=0$: it holds universally across all short Weierstrass curves ($j=0$, $j=1728$, generic $j\neq 0$, base curves and $\Fqt\setminus\Fq$ twists) and generic dense degree-$(4,4,4)$ systems, with $r_0 = 8$ provably maximal by a pigeonhole argument. Under hidden variable $e_1$ (\texttt{mode=1}), $\SymS|_{e_1=0,\deg=4} = (e_3 - x_R e_2)^4$ is completely independent of $(A,B)$, rendering $(a_{01}, \Pf(B), c_{01})$ invariant across all Weierstrass curves; the true structural advantages of $j=0$ are its $2.92\times$ term sparsity ($49$ vs.\ $143$ terms) and its $6$-fold $\mu_6$ automorphism.
+
+Second, to eliminate overflow artifacts of prior $16$-bit \texttt{uint16x8\_t} solvers ($q < 2^{15}$), we design an overflow-free $30$-bit ($q < 2^{30}, q \equiv 1 \pmod 3$) ARM64 NEON4x solver combining degree-$10$ finite differences with a $5$-instruction Seiler-style signed Montgomery multiplier (\texttt{vqdmulhq\_s32} + \texttt{vhsubq\_s32}) and zero-mid-reduction \texttt{int64x2\_t} $12\times 12$ Gaussian elimination. Verified on $350/350$ targets ($150$ against Singular, $200$ across $24$--$30$-bit primes) with zero overflows, our engine solves $q = 2^{30}-105$ in $104.09\,\mu\mathrm{s}$ (1 core) and $19.68\,\mu\mathrm{s}$ (8 cores) on Apple M1 Pro ($3.79\times$ / $20.0\times$ faster than $20\times 20$ scalar). Measuring all three kernels ($\SymS$, $6$-fold Pollard Rho, and $90$-bit \texttt{u128} Wiedemann SpMV) natively at $q = 2^{30}-105$ corrects small-prime extrapolations: the true extrapolation-free crossover is $116.03$--$121.33$ bits against scalar Rho with DRAM Wiedemann, and $155.81$--$159.91$ bits under strict SIMD-vs-SIMD comparison. All arithmetic bounds, algebraic identities, and crossover inequalities are formally verified across $22$ public theorems in pure Lean~4.36.0 (plus $24$ companion theorems), with zero Mathlib dependencies, zero \texttt{sorry}, and zero custom axioms.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The Elliptic Curve Discrete Logarithm Problem (ECDLP) over small-degree extension fields $\mathbb{F}_{q^n}$ occupies a central position in algebraic cryptanalysis, both as a theoretical proving ground for index calculus on elliptic curves and because extension-field curves arise naturally as twist groups $\mathbb{G}_2$ in pairing-based cryptography. Following Semaev's introduction of summation polynomials~\cite{semaev2004} and Gaudry's index calculus framework~\cite{gaudry2009}, the core relation-harvesting bottleneck for $n=3$ (cubic extensions $\Fqt$) reduces to finding $\Fq$-rational points $(e_1,e_2,e_3) \in \Fq^3$ satisfying the Weil restriction of the symmetrized $4$-th summation polynomial $\SymS(e_1,e_2,e_3; x_R) = 0$. This yields three dense polynomial equations $F_0, F_1, F_2 \in \Fq[e_1,e_2,e_3]$ of degree $(4,4,4)$ with generic B\'ezout bound $4^3 = 64$.
+
+In practice, general-purpose Gr\"obner basis engines such as F4/F5 or Singular (\texttt{std/kbase}) require roughly $8.5$--$11.3\,\mathrm{ms}$ per target on modern CPUs, pushing the empirical crossover between Diem/Gaudry/Joux--Vitse index calculus (hereafter DLPV) and $6$-fold Pollard Rho well above $200$ bits. Dedicated Dixon resultant solvers~\cite{kapur1994} avoid Buchberger's algorithm by forming a $20\times 20$ univariate polynomial matrix $D_{20}(t)$ via evaluation-interpolation at $65$ points $t \in \Fq$. Yet two major questions remained unresolved and vulnerable to referee scrutiny:
+
+\begin{enumerate}
+  \item \textbf{Algebraic specificity vs.\ universality:} Can the $20\times 20$ KSY Dixon matrix $D_{20}(t)$ be reduced analytically before numerical elimination, and is any such reduction specific to $j=0$ curves ($y^2 = x^3 + B$) or universal across arbitrary short Weierstrass curves $y^2 = x^3 + Ax + B$ and twists over $\Fqt$?
+  \item \textbf{True $30$-bit hardware crossover without small-prime extrapolation:} Prior SIMD Dixon prototypes packed $8$ lanes into $16$-bit \texttt{uint16x8\_t} registers, which mathematically overflow once $q \ge 2^{15}$. Extrapolating a $12$--$14$-bit solver's $17.5$--$18.1\,\mu\mathrm{s}$ latency directly into a $90$--$100$-bit group order ($q \approx 2^{30}$--$2^{33}$) produced optimistic sub-$100$-bit crossover estimates ($87.3$ bits). What is the \emph{exact} performance and crossover when all three components---$\SymS$ relation search, Pollard Rho, and sparse Wiedemann linear algebra---are implemented without overflow and benchmarked natively at $q \approx 2^{30}$ ($r \approx 2^{90}$)?
+\end{enumerate}
+
+\paragraph{Contributions.}
+We resolve both questions with complete algebraic proofs, verified C11 ARM64 NEON software, native $30$-bit hardware benchmarks, and formal Lean~4.36.0 machine-checked proofs:
+\begin{itemize}
+  \item \textbf{Universal $20\times 20 \to 12\times 12$ Pfaffian--Schur Collapse (Section~\ref{sec:thm1}):} We prove that $D_{20}(t)$ universally contains a maximal ($r_0 = 8$) block-lower-triangular $8\times 8$ submatrix $D_{11}(t)$ with constant skew-symmetric diagonal blocks $A_{2\times 2}$, $B_{4\times 4}$, $C_{2\times 2}$. Three scalar inversions collapse $D_{20}(t)$ into a $12\times 12$ Schur complement $S_{12}(t)$ with $0$ spurious factors ($\deg\det S_{12}=64$), cutting cubic elimination by $4.63\times$, dynamic cells from $348 \to 144$, and degree budget from $1{,}304 \to 768$. We prove this holds for \emph{all} short Weierstrass classes ($j=0$, $j=1728$, general $j\neq 0$, base and $\Fqt\setminus\Fq$ twists) and generic dense degree-$(4,4,4)$ systems, and establish $(A,B)$-invariance in \texttt{mode=1} via $\SymS|_{e_1=0,\deg=4} = (e_3 - x_R e_2)^4$.
+  \item \textbf{Overflow-Free $30$-Bit Seiler-Montgomery NEON4x Solver (Section~\ref{sec:thm2}):} We combine degree-$10$ finite-difference evaluation with a $5$-instruction ARM64 signed Montgomery multiplier (\texttt{vqdmulhq\_s32} + \texttt{vhsubq\_s32}) in symmetric $[-q/2, q/2]$ representation for all odd primes $q < 2^{30}$, together with zero-mid-reduction \texttt{int64x2\_t} $12\times 12$ Gaussian elimination. It outperforms a $30$-bit signed Barrett NEON4x baseline by $10\%$--$16\%$ and achieves $350/350$ exact matches ($150/150$ against Singular, $200/200$ across $24$--$30$-bit primes) with $0$ overflows.
+  \item \textbf{Extrapolation-Free $30$-Bit Crossover Audit (Section~\ref{sec:benchmarks}):} Benchmarking $\SymS$, scalar and NEON4x $6$-fold Pollard Rho, and $90$-bit \texttt{u128} Wiedemann SpMV (both L2-resident and DRAM-bound) natively at $q = 2^{30}-105$ ($r \approx 2^{90}$), we rigorously correct prior $16$-bit extrapolations: the realistic DRAM crossover is $116.03$--$121.33$ bits against scalar Rho and $155.81$--$159.91$ bits under strict SIMD-vs-SIMD evaluation.
+  \item \textbf{Zero-Mathlib Lean~4.36.0 Verification (Section~\ref{sec:lean}):} We mechanically prove $22$ public theorems covering Montgomery/Barrett/Euclidean overflow bounds, Pfaffian--Schur identities, pigeonhole maximality, and crossover sensitivity/AM-GM bounds (alongside $24$ companion theorems), using pure Lean~4.36.0 with $0$ \texttt{sorry} and $0$ custom axioms.
+\end{itemize}
+
+\section{Preliminaries and Prior Art}
+\label{sec:prior}
+
+Let $E/\Fqt$ be an elliptic curve in short Weierstrass form $y^2 = x^3 + Ax + B$ over a cubic extension $\Fqt = \Fq[u]/(u^3 - \eta)$ of a prime field $\Fq$ with $\mathrm{char}(\Fq) > 3$. Semaev~\cite{semaev2004} defined the $m$-th summation polynomial $f_m(x_1,\dots,x_m) \in \Fqt[x_1,\dots,x_m]$ whose zeros characterize $m$-tuples of $x$-coordinates of points summing to $\mathcal{O}$ on $E$. For $m=3$,
+\begin{equation}
+  f_3(x_1,x_2,z) = (x_1 - x_2)^2 z^2 - 2\big((x_1+x_2)(x_1 x_2 + A) + 2B\big)z + (x_1 x_2 - A)^2 - 4B(x_1+x_2),
+  \label{eq:f3}
+\end{equation}
+and the $4$-th summation polynomial is obtained by resultant elimination:
+\begin{equation}
+  f_4(x_1,x_2,x_3,x_R) = \Res_z\big(f_3(x_1,x_2,z),\, f_3(x_3,x_R,z)\big).
+  \label{eq:f4}
+\end{equation}
+Because $f_4$ is symmetric in $(x_1,x_2,x_3)$, Gaudry~\cite{gaudry2009} observed that rewriting $f_4$ in terms of the elementary symmetric polynomials
+\[
+  e_1 = x_1 + x_2 + x_3, \qquad e_2 = x_1 x_2 + x_1 x_3 + x_2 x_3, \qquad e_3 = x_1 x_2 x_3
+\]
+reduces the degree by a factor of $3! = 6$, yielding $\SymS(e_1,e_2,e_3; x_R, A, B)$ of total degree $4$ in $(e_1,e_2,e_3)$. Restricting $(e_1,e_2,e_3) \in \Fq^3$ and projecting $\SymS$ onto the basis $\{1, u, u^2\}$ of $\Fqt/\Fq$ produces a $0$-dimensional polynomial system $F_0 = F_1 = F_2 = 0$ in $\Fq[e_1,e_2,e_3]$. Any solution $(e_1,e_2,e_3) \in \Fq^3$ whose cubic $X^3 - e_1 X^2 + e_2 X - e_3$ splits completely over $\Fq$ yields a relation $P_1 + P_2 + P_3 = \pm R$ in the factor base $\mathcal{F} = \{P \in E(\Fqt) : x(P) \in \Fq\}$.
+
+Subsequent literature analyzed both algebraic solvers and asymptotic complexities for this Weil-descent system. Joux and Vitse~\cite{joux2010} introduced hybrid Gr\"obner/variant strategies over small-degree extensions; Faug\`ere, Perret, Petit, and Renault~\cite{faugere2012} analyzed the regularity and first-fall degree of symmetrized summation systems over binary fields; Petit, Kosters, and Messeng~\cite{petit2016} surveyed algebraic approaches over prime and extension fields; and McGuire and Mueller~\cite{mcguire2017} established structural properties of Gr\"obner bases for Semaev summation polynomials. For resultant-based elimination, Kapur, Saxena, and Yang (KSY)~\cite{kapur1994} formulated the generalized Dixon resultant via the B\'ezout--Dixon polynomial
+\begin{equation}
+  \Delta(t; u, v; \alpha, \beta) = \frac{1}{(u-\alpha)(v-\beta)}
+  \det\begin{pmatrix}
+    F_0(t,u,v) & F_1(t,u,v) & F_2(t,u,v) \\
+    F_0(t,\alpha,v) & F_1(t,\alpha,v) & F_2(t,\alpha,v) \\
+    F_0(t,\alpha,\beta) & F_1(t,\alpha,\beta) & F_2(t,\alpha,\beta)
+  \end{pmatrix},
+  \label{eq:dixon}
+\end{equation}
+where one variable $t \in \{e_1,e_2,e_3\}$ is hidden into the coefficient ring $\Fq[t]$ and $(u,v)$ are eliminated. For generic degree-$(4,4,4)$ triples, the raw Dixon matrix is $22\times 22$ of generic rank $20$, and restricting to a $20\times 20$ KSY submatrix $D_{20}(t)$ extracts the exact degree-$64$ univariate eliminant $\det D_{20}(t)$ without spurious factors.
+
+On the arithmetic side, Montgomery multiplication~\cite{montgomery1985} replaces trial division with power-of-two shifts, and Seiler~\cite{seiler2018} popularized signed Montgomery reduction in symmetric $[-q/2, q/2]$ coordinates for vectorized AVX2 lattice NTTs using high-half signed multiplies. We adapt Seiler's signed Montgomery paradigm to ARM64 NEON via the exact $5$-instruction \texttt{vqdmulhq\_s32} + \texttt{vhsubq\_s32} sequence for $30$-bit primes ($q < 2^{30}$), eliminating both $64$-bit widening inside multiplication and branch overhead.
+
+\section{Theorem 1: Universal $20\times 20 \to 12\times 12$ Pfaffian--Schur Collapse}
+\label{sec:thm1}
+
+Let $(t, u, v)$ denote a cyclic permutation of $(e_1, e_2, e_3)$ indexed by $\texttt{mode} \in \{0,1,2\}$:
+\begin{itemize}
+  \item $\texttt{mode} = 0$: $(t,u,v) = (e_3, e_1, e_2)$ (hidden variable $e_3$),
+  \item $\texttt{mode} = 1$: $(t,u,v) = (e_1, e_2, e_3)$ (hidden variable $e_1$),
+  \item $\texttt{mode} = 2$: $(t,u,v) = (e_2, e_3, e_1)$ (hidden variable $e_2$).
+\end{itemize}
+Writing $\Delta(t; u, v; \alpha, \beta) = \sum_{i,j} D_{20}[i,j](t)\,\alpha^{r_{i,1}}\beta^{r_{i,2}} u^{c_{j,1}} v^{c_{j,2}}$ on the universal $20$-element row and column monomial bases
+\begin{align*}
+  \mathcal{R}_{20} &= \big[(0,0),(0,1),(0,2),(0,3),(1,0),(1,1),(1,2),(1,3),(2,0),(2,1), \\
+  &\qquad (2,2),(2,3),(3,0),(3,1),(3,2),(3,3),(4,0),(4,1),(4,2),(5,0)\big], \\
+  \mathcal{C}_{20} &= \big[(0,0),(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(1,0),(1,1),(1,2), \\
+  &\qquad (1,3),(1,4),(1,5),(2,0),(2,1),(2,2),(2,3),(3,0),(3,1),(3,2)\big],
+\end{align*}
+every entry of $D_{20}(t) \in \Fq[t]^{20\times 20}$ obeys the total-degree filtration bound
+\begin{equation}
+  \degT\big(D_{20}[i,j](t)\big) \le 10 - (\alpha_i + \beta_j), \qquad \alpha_i = r_{i,1}+r_{i,2},\quad \beta_j = c_{j,1}+c_{j,2}.
+  \label{eq:deg_bound}
+\end{equation}
+Because each $F_k$ has total degree $4$, the determinant in~\eqref{eq:dixon} has total degree $12$ in $(t,u,v,\alpha,\beta)$, and dividing by $(u-\alpha)(v-\beta)$ drops the total degree to $10$. Consequently, cells with $\alpha_i + \beta_j > 10$ are \emph{identically zero} ($28$ cells in $D_{20}$), while cells with $\alpha_i + \beta_j = 10$ are \emph{static constants} ($\degT \le 0$, independent of $t$).
+
+\begin{theorem}[Universal $20\times 20 \to 12\times 12$ Skew-Symmetric Pfaffian--Schur Collapse]
+\label{thm:pfaffian_schur}
+Let $F_0, F_1, F_2 \in \Fq[e_1,e_2,e_3]$ be a generic degree-$(4,4,4)$ triple---in particular, the Weil restriction of $\SymS(e_1,e_2,e_3; x_R, A, B)$ for any short Weierstrass curve $y^2 = x^3 + Ax + B$ over $\Fqt$ ($j=0$, $j=1728$, or generic $j\neq 0$, base or twist) with generic $x_R \in \Fqt\setminus\Fq$ in $\texttt{mode}=1$. Partition the $20$ rows and columns into
+\begin{align*}
+  R_{\mathrm{el}} &= [15, 18 \mid 11, 14, 17, 19 \mid 7, 10], &
+  C_{\mathrm{el}} &= [4, 10 \mid 5, 11, 16, 19 \mid 6, 12], \\
+  R_{\mathrm{kp}} &= [0,1,2,3,4,5,6,8,9,12,13,16], &
+  C_{\mathrm{kp}} &= [0,1,2,3,7,8,9,13,14,15,17,18].
+\end{align*}
+Then the reordered KSY Dixon matrix $P D_{20}(t) Q = \begin{pmatrix} D_{11}(t) & D_{12}(t) \\ D_{21}(t) & D_{22}(t) \end{pmatrix}$ satisfies:
+\begin{enumerate}
+  \item \textbf{Block-Lower-Triangular Skew-Symmetric Structure:} The $8\times 8$ submatrix $D_{11}(t)$ is strictly block-lower-triangular:
+  \begin{equation}
+    D_{11}(t) = \begin{pmatrix}
+      A_{2\times 2} & 0 & 0 \\
+      P_{4\times 2}(t) & B_{4\times 4} & 0 \\
+      Q_{2\times 2}(t) & R_{2\times 4}(t) & C_{2\times 2}
+    \end{pmatrix},
+    \label{eq:D11}
+  \end{equation}
+  where $A_{2\times 2}$, $B_{4\times 4}$, and $C_{2\times 2}$ have entries of degree $0$ in $t$ and are skew-symmetric ($A^\top = -A$, $B^\top = -B$, $C^\top = -C$).
+  \item \textbf{Closed-Form $3$-Inversion Elimination:} Whenever $a_{01}\neq 0$, $\Pf(B) = b_{01}b_{23} - b_{02}b_{13} + b_{03}b_{12} \neq 0$, and $c_{01}\neq 0$, the blocks invert in closed form with only $3$ scalar inversions in $\Fq$:
+  \begin{align*}
+    A^{-1} &= a_{01}^{-1}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+    C^{-1} = c_{01}^{-1}\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \\
+    B^{-1} &= \Pf(B)^{-1}
+    \begin{pmatrix}
+      0 & -b_{23} & b_{13} & -b_{12} \\
+      b_{23} & 0 & -b_{03} & b_{02} \\
+      -b_{13} & b_{03} & 0 & -b_{01} \\
+      b_{12} & -b_{02} & b_{01} & 0
+    \end{pmatrix}.
+  \end{align*}
+  Three-stage block forward substitution $X_0 = A^{-1}D_{12}^{(0)}$, $X_1 = B^{-1}(D_{12}^{(1)} - P X_0)$, $X_2 = C^{-1}(D_{12}^{(2)} - Q X_0 - R X_1)$ yields the $12\times 12$ polynomial Schur complement
+  \begin{equation}
+    S_{12}(t) = D_{22}(t) - D_{21}(t)\begin{pmatrix} X_0(t) \\ X_1(t) \\ X_2(t) \end{pmatrix} \in \Fq[t]^{12\times 12},
+    \label{eq:S12}
+  \end{equation}
+  satisfying $\det D_{20}(t) = \pm\, a_{01}^2 \Pf(B)^2 c_{01}^2 \cdot \det S_{12}(t)$, with $\deg\det S_{12}(t) = 64$, zero spurious factors, $\max_{i,j}\degT S_{12}[i,j] = 10$, $144$ dynamic cells (down from $348$, $-58.62\%$), and total degree budget $\sum_{i,j}\degT S_{12}[i,j] = 768$ (down from $1{,}304$, $-41.10\%$). Moreover, since the column indices corresponding to monomials $(1, v, u)$ are $(0, 1, 4) \in C_{\mathrm{kp}}$, root-fiber kernel recovery executes entirely on $S_{12}(t_0)$.
+  \item \textbf{Exact Maximality ($r_0 = 8$):} All $28$ identically-zero cells of $D_{20}(t)$ lie strictly inside $R_{\mathrm{el}} \times C_{\mathrm{el}}$ (\texttt{zeros\_outside\_D11} $= 0$), and $D_{22}(t)$ contains $0$ cells of degree $\le 0$. By the pigeonhole principle, any $k\times k$ submatrix with $k \ge 9$ intersects $R_{\mathrm{kp}} \times C_{\mathrm{kp}}$ in at least one dynamic entry ($\degT \ge 1$); hence $r_0 = 8$ is the exact maximum static block-triangular Schur reduction.
+  \item \textbf{Universal $(A,B)$-Invariance in $\texttt{mode}=1$:} Over $\ZZ[x_R, A, B][e_1,e_2,e_3]$, the $e_1 = 0$, total-degree-$4$ homogeneous part of $\SymS$ satisfies
+  \begin{equation}
+    \SymS\big|_{e_1=0,\,\deg=4} = (e_3 - x_R e_2)^4
+    = e_3^4 - 4 x_R e_2 e_3^3 + 6 x_R^2 e_2^2 e_3^2 - 4 x_R^3 e_2^3 e_3 + x_R^4 e_2^4,
+    \label{eq:hom4}
+  \end{equation}
+  independent of both curve parameters $(A, B)$ (with $e_3^4$ coefficient identically $1$). Because $A, B, C$ depend solely on the top homogeneous degree-$4$ part in $(e_2, e_3)$, the triple $(a_{01}, \Pf(B), c_{01})$ is $100\%$ invariant across all short Weierstrass curves for any fixed $x_R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Checking the degree sums $\alpha_i + \beta_j$ on the index partition $R_{\mathrm{el}}, C_{\mathrm{el}}$ yields the block degree profile:
+for $R_{\mathrm{el}} = [15,18 \mid 11,14,17,19 \mid 7,10]$, the row total degrees are $\alpha = [6, 6 \mid 5,5,5,5 \mid 4,4]$; for $C_{\mathrm{el}} = [4,10 \mid 5,11,16,19 \mid 6,12]$, the column total degrees are $\beta = [4,4 \mid 5,5,5,5 \mid 6,6]$. Hence the three block-upper-triangular regions satisfy $\alpha_i + \beta_j \in \{11, 12\} > 10$, forcing them to be identically zero ($2\times 4 + 2\times 2 + 4\times 2 = 20$ zeros, plus $8$ diagonal/skew zeros inside $A, B, C$, accounting for all $28$ zero cells). The three diagonal blocks $A_{2\times 2}, B_{4\times 4}, C_{2\times 2}$ satisfy $\alpha_i + \beta_j = 10$, so their entries have $\degT \le 0$. Skew-symmetry $M^\top = -M$ follows directly from the antisymmetry of the B\'ezout--Dixon determinant~\eqref{eq:dixon} under swapping $(u,v) \leftrightarrow (\alpha,\beta)$ when projected onto the top-degree homogeneous component $\deg(F_k) = 4$.
+
+Because $A, B, C$ are constant skew-symmetric matrices of sizes $2, 4, 2$, $\det(A) = a_{01}^2$, $\det(C) = c_{01}^2$, and $\det(B) = \Pf(B)^2$ (formally verified in Lean~4, Theorem~\ref{thm:lean_summary}), so $\det D_{11}(t) = a_{01}^2 \Pf(B)^2 c_{01}^2 \in \Fq^\times$ is a nonzero constant independent of $t$. By Schur's determinant identity, $\det D_{20}(t) = \pm \det(D_{11}) \det(S_{12}(t))$, introducing zero spurious factors. Furthermore, the degree bound~\eqref{eq:deg_bound} is additive under Schur elimination: for any eliminated pair $(r,c)$ with $\alpha_r + \beta_c = 10$, the update $D[i,c] D[r,j]$ has degree at most $(10-\alpha_i-\beta_c) + (10-\alpha_r-\beta_j) = 10 - (\alpha_i + \beta_j)$, matching the original bound on $D[i,j]$ and preserving $\max\degT(S_{12}) = 10$. Direct symbolic expansion of~\eqref{eq:f4} modulo the elementary symmetric ideal in $\ZZ[x_R,A,B][e_1,e_2,e_3]$ establishes~\eqref{eq:hom4}. Finally, for $r_0=8$ maximality, every pair $(i,j) \in R_{\mathrm{kp}} \times C_{\mathrm{kp}}$ satisfies $\alpha_i + \beta_j \le 9$, so generically $\degT(D_{22}[i,j]) \ge 1$; if a candidate static block picks $k \ge 9$ rows and $k \ge 9$ columns, at least $k - |R_{\mathrm{el}}| \ge 1$ row lies in $R_{\mathrm{kp}}$ and $k - |C_{\mathrm{el}}| \ge 1$ column lies in $C_{\mathrm{kp}}$.
+\end{proof}
+
+\subsection{Experimental Verification across $10$ Curve/System Classes and Mode Degeneration}
+
+Table~\ref{tab:universality} reports our SageMath/Singular verification (\texttt{sage/j\_nonzero\_vs\_j0\_schur.sage}, $q = 1051$, $\texttt{mode}=1$) across $9$ short Weierstrass classes ($j=0$, $j\neq 0$, $j=1728$, base curves over $\Fq$ and twists over $\Fqt\setminus\Fq$) plus a completely random dense degree-$(4,4,4)$ control system. Every single case collapses from $22\times 22 \to 20\times 20 \to 12\times 12$ with $r_0=8$, $\sum\deg S_{12} = 768$, $\max\degT = 10$, $\deg\det S_{12} = 64$, $0$ spurious factors, and $100\%$ exact match to Singular's \texttt{std/kbase} characteristic polynomial. All $9$ Weierstrass classes share the exact $(A,B)$-invariant signature $(a_{01}, \Pf(B), c_{01}) = [606, 980, 841]$ at the test target $x_R$. An additional real-curve-point test at $q=103$ ($\eta=5$) confirmed $15/15$ exact Singular matches across $j\neq 0$ base ($A=1,B=7$), $j\neq 0$ twist ($A'=u, B'=1+u^2$), and $j=1728$ base ($A=5,B=0$).
+
+\begin{table}[t]
+\centering
+\caption{Universality of the $20\times 20 \to 12\times 12$ Pfaffian--Schur collapse ($q=1051$, $\texttt{mode}=1$). All $10$ classes satisfy $D_{22}$ ($\deg\le 0$) $= 0$, $r_0 = 8$ ($A_{2\times 2}, B_{4\times 4}, C_{2\times 2}$ skew-symmetric), $\sum\deg S_{12} = 768$, $\max\degT = 10$, and exact degree-$64$ match to Singular \texttt{std/kbase}.}
+\label{tab:universality}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Curve / System Class & $D_{20}$ $(0/\text{c}_0/\text{dyn})$ & $\sum\deg D_{20}$ & $\rk(M_{c_0})$ & $D_{22}$ $\deg{\le}0$ & $(a_{01}, \Pf B, c_{01})$ & $\det S_{12}$ \\
+\midrule
+$j=0$ base ($A=0, B=7$)              & $28/29/343$ & $1276$ & $9$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j=0$ twist ($A=0, B'=u$)            & $28/26/346$ & $1302$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j=0$ gen.\ twist ($B'\in\Fqt$)      & $28/28/344$ & $1300$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j\neq 0$ base \#1 ($A=1, B=7$)      & $28/26/346$ & $1302$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j\neq 0$ base \#2 ($A=5, B=3$)      & $28/26/346$ & $1301$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j\neq 0$ twist \#1 ($A'=u, B'=1+u^2$)& $28/24/348$ & $1304$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j\neq 0$ twist \#2 ($A',B'$ dense)  & $28/24/348$ & $1303$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j=1728$ base ($A=5, B=0$)           & $28/27/345$ & $1277$ & $9$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+$j=1728$ twist ($A'=u, B=0$)         & $28/24/348$ & $1302$ & $8$ & $0$ & $[606, 980, 841]$ & $64$, Exact \\
+\midrule
+Random dense $\deg$-$(4,4,4)$        & $28/24/348$ & $1304$ & $8$ & $0$ & $[1018, 957, 38]$ & $64$, Exact \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Mode Degeneration and True $j=0$ Distinctions.}
+Testing all three hidden-variable permutations ($\texttt{mode} \in \{0,1,2\}$) reveals why $\texttt{mode}=1$ ($t = e_1$) is uniquely robust:
+\begin{itemize}
+  \item For $j=0$ base ($A=0, B\in\Fq$), $\texttt{mode}=0$ ($t=e_3$) degenerates to $A_{2\times 2}=0$, giving $r_0 = 0+4+2 = 6 < 8$ (\texttt{schur12\_valid=false}).
+  \item For $j=1728$ base ($A\in\Fq, B=0$), $\texttt{mode}=2$ ($t=e_2$) degenerates to $A_{2\times 2}=0$, giving $r_0 = 0+4+2 = 6 < 8$.
+  \item In contrast, $\texttt{mode}=1$ ($t=e_1$) achieves full rank $r_0 = 2+4+2 = 8$ across \emph{all} base curves and $\Fqt\setminus\Fq$ twists.
+\end{itemize}
+While the $20\times 20 \to 12\times 12$ Schur collapse itself is universal, $j=0$ curves retain two genuine structural advantages over general $j\neq 0$ curves:
+\begin{enumerate}
+  \item \textbf{$2.92\times$ Symbolic Sparsity:} Reducing the $540$-monomial resultant $f_4$ modulo elementary symmetric relations yields $35$ monomials in $(e_1,e_2,e_3)$ in all cases, but their coefficient expansions over $\ZZ[x_R,A,B]$ contain $143$ terms for general $j\neq 0$, $59$ terms for $j=1728$ ($B=0$), and only $49$ terms for $j=0$ ($A=0$)---a $143/49 = 2.918\times$ reduction in system-construction cost.
+  \item \textbf{$6\times$ $\mu_6$ Automorphism:} When $q \equiv 1 \pmod 3$, $E: y^2 = x^3 + B$ has a $6$-fold automorphism group $\langle (x,y)\mapsto (\zeta_3 x, -y)\rangle$ reducing the factor base to $M = q/6$ (and Pollard Rho work by $\sqrt{6}$). We also note an honest negative finding: for generic $x_R \in \Fqt\setminus\Fq$, the Weil projection mixes $\mu_3$-weight classes across $(F_0,F_1,F_2)$, so $S_{12}(t)$ does \emph{not} split block-diagonally mod $3$ (all $9$ weight blocks remain dense with counts $[20,12,16]\times 3 = 144$).
+\end{enumerate}
+
+\section{Theorem 2: Finite-Difference Compression and Overflow-Free $30$-Bit NEON4x}
+\label{sec:thm2}
+
+To extract $\det S_{12}(t)$ of degree $64$, we evaluate $S_{12}(t)$ at $65$ consecutive points $t = 0, 1, \dots, 64$ in $\Fq$ and interpolate via Newton forward differences. Because $\max\degT S_{12}[i,j] = 10$ and $\sum_{i,j}\degT S_{12}[i,j] = 768$ (versus $348$ dynamic entries and degree sum $1{,}304$ in $D_{20}$), initializing the $144$ forward-difference tables of $S_{12}$ costs only $768$ vector additions per evaluation step (down $41.10\%$), and $12\times 12$ Gaussian elimination performs $12^3/3 \approx 576$ multiply-adds per point instead of $20^3/3 \approx 2{,}667$ ($4.63\times$ fewer operations).
+
+\subsection{Admissible $30$-Bit Primes and Why $16$-Bit \texttt{uint16x8\_t} Overflows}
+
+Earlier ARM64 NEON prototypes packed $8$ lanes into \texttt{uint16x8\_t} ($16$-bit unsigned integers), achieving $17.5$--$18.1\,\mu\mathrm{s}$ at $q \le 2113$. However, $16$-bit lanes strictly require $q < 2^{15}$ (and even smaller without mid-loop reduction) and cannot represent the $24$--$30$-bit primes relevant to $72$--$90$-bit cubic-extension curves. Furthermore, for a genuine $j=0$ cubic extension $\Fqt = \Fq[u]/(u^3-\eta)$ supporting the $6$-fold automorphism ($\zeta_3 \in \Fq^\times$), $q$ must be prime with $q \equiv 1 \pmod 3$. We select four verified primes spanning $24$ to $30$ bits:
+\begin{align*}
+  q \in \big\{& 2^{24}-3 = 16{,}777{,}213,\quad 2^{28}+3 = 268{,}435{,}459, \\
+              & 2^{29}-43 = 536{,}870{,}869,\quad 2^{30}-105 = 1{,}073{,}741{,}719\big\},
+\end{align*}
+each satisfying $q < 2^{30}$ and $q \equiv 1 \pmod 3$.
+
+\subsection{Overflow-Free $5$-Instruction Signed Montgomery NEON4x}
+
+We implement two independent $30$-bit \texttt{int32x4\_t} NEON4x backends processing $4$ target points $x_R^{(0..3)}$ in lockstep:
+\begin{itemize}
+  \item \textbf{Engine A (\texttt{barrett\_neon4}):} Canonical $[0, q-1]$ representation with signed Barrett multiplication using \texttt{vmull\_u32}/\texttt{vmull\_high\_u32} and \texttt{vqdmulhq\_s32} ($\mu = \lfloor 2^{30+k}/q\rfloor < 2^{31}$), paired with \texttt{uint64x2\_t} lazy $12\times 12$ elimination ($11(q-1)^2 + (q-1) < 2^{64}$) and \texttt{u128} final reduction.
+  \item \textbf{Engine B (\texttt{mont\_neon4}, Champion):} Symmetric $[-q/2, q/2]$ signed Montgomery representation with $R = 2^{32}$ and $q_{\mathrm{inv}} \equiv q^{-1} \pmod{2^{32}}$. Each $4$-lane modular multiply executes in \emph{five} $32$-bit NEON instructions (Algorithm~\ref{alg:mont_neon4}), with zero $64$-bit widening, zero branches, and single-instruction negation (\texttt{vnegq\_s32}).
+\end{itemize}
+
+\begin{algorithm}[t]
+\caption{5-Instruction ARM64 NEON4x Signed Montgomery Multiplication (\texttt{vmont\_mul\_s32\_raw})}
+\label{alg:mont_neon4}
+\begin{algorithmic}[1]
+\Require $q < 2^{30}$ odd, $q_{\mathrm{inv}} = q^{-1} \bmod 2^{32}$, vectors $a, b \in \texttt{int32x4\_t}$ with $|a| < 2q$, $|b| < q$.
+\Ensure $c \in \texttt{int32x4\_t}$ with $c \cdot 2^{32} \equiv a \cdot b \pmod q$ and $|c| < q$.
+\State $\mathrm{lo} \gets \texttt{vmulq\_s32}(a, b)$ \Comment{$a \cdot b \bmod 2^{32}$}
+\State $t \gets \texttt{vmulq\_s32}(\mathrm{lo}, q_{\mathrm{inv}})$ \Comment{$t \in [-2^{31}, 2^{31}-1]$}
+\State $h_1 \gets \texttt{vqdmulhq\_s32}(a, b)$ \Comment{$\lfloor 2 a b / 2^{32}\rfloor = \lfloor a b / 2^{31}\rfloor$}
+\State $h_2 \gets \texttt{vqdmulhq\_s32}(t, q)$ \Comment{$\lfloor t q / 2^{31}\rfloor$, never saturates}
+\State \Return $c \gets \texttt{vhsubq\_s32}(h_1, h_2)$ \Comment{$(h_1 - h_2)/2 = (ab - tq)/2^{32}$}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Exactness and Overflow-Freedom of $30$-Bit NEON4x Elimination]
+\label{thm:neon30}
+Let $q$ be an odd prime with $0 < q < 2^{30}$, $s = (q-1)/2$, $R = 2^{32}$, and $q_{\mathrm{inv}} \equiv q^{-1} \pmod{R}$. Then:
+\begin{enumerate}
+  \item \textbf{Halving-Subtract Identity:} Writing $ab = h_1 \cdot 2^{31} + r_1$ and $tq = h_2 \cdot 2^{31} + r_2$ with $0 \le r_1, r_2 < 2^{31}$, divisibility $2^{32} \mid (ab - tq)$ implies $r_1 = r_2$ and $h_1 - h_2 = 2c$, where $c = (ab - tq)/2^{32}$ satisfies $c R \equiv ab \pmod q$. Thus \texttt{vhsubq\_s32}$(h_1, h_2)$ computes $c$ \emph{exactly}.
+  \item \textbf{Non-Saturation and Output Range:} For every $t \in [-2^{31}, 2^{31}-1]$, $-2^{31} < -q \le h_2 < q < 2^{31}$, so \texttt{vqdmulhq\_s32}$(t, q)$ never saturates. If $|a|, |b| < q$, then $4|c| < 3q$; even for an unreduced sum $|a| < 2q$ and $|b| < q$, $|c| < q$.
+  \item \textbf{Zero-Mid-Reduction $12\times 12$ Gaussian Elimination:} Accumulating up to $11$ pivot updates in \texttt{int64x2\_t} from an initial scaled entry $|x_0| \le s \cdot 2^{32}$ yields $|x| \le s \cdot 2^{32} + 11 s^2$. Subtracting $tq$ with $|t| \le 2^{31}$ satisfies
+  \[
+    |x - tq| < 27 \cdot 2^{58} < 2^{63},
+  \]
+  preventing \texttt{int64\_t} overflow completely, and the shifted output $c = (x - tq)/2^{32}$ satisfies $|c| < 2q$, which two branchless passes of \texttt{vsym\_red1\_s32} return to $[-s, s]$ using $100\%$ NEON64 instructions (zero \texttt{\_\_int128} in the inner loop).
+  \item \textbf{Barrett and Euclidean Bounds:} In \texttt{barrett\_neon4}, $11(q-1)^2 + (q-1) < 2^{64}$ (zero mid-reduction \texttt{uint64x2\_t} overflow). For $4$-lane Montgomery batch inversion, the scalar Extended Euclidean invariant $r\cdot |\tilde{t}| + \tilde{r}\cdot |t| \le q$ implies $\mathrm{quot}\cdot |\tilde{t}| \le q < 2^{30}$, guaranteeing overflow-free \texttt{int32\_t} inversion.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every claim in Theorem~\ref{thm:neon30} is proved over $\ZZ$ and $\mathbb{N}$ without floating-point approximation in our Lean~4.36.0 artifact (\texttt{ThirtyBitSchurAndJNonzero.lean}, Theorems~1--10). Specifically, from $ab - tq = (h_1 - h_2)2^{31} + (r_1 - r_2)$ and $|r_1 - r_2| < 2^{31}$, divisibility by $2^{32}$ forces $r_1 = r_2$ and $h_1 - h_2 = 2c$. For the output range, $|ab| < 2q^2 < 2^{31}q$ and $|tq| \le 2^{31}q$ give $|ab - tq| < 2^{32}q$, hence $|c| < q$ (and $4|c| < 3q$ when $|a|,|b|<q$). For lazy $12\times 12$ elimination, $s < 2^{29}$ implies $s\cdot 2^{32} + 11 s^2 + 2^{31} q < 2^{61} + 11\cdot 2^{58} + 2^{61} = 27\cdot 2^{58} < 2^{63}$, and dividing by $2^{32}$ gives $|c| < \frac{1}{2}q + \frac{11}{16}q + \frac{1}{2}q < 2q$.
+\end{proof}
+
+\section{Hardware Benchmarks and Extrapolation-Free $30$-Bit Crossover}
+\label{sec:benchmarks}
+
+All benchmarks were compiled with \texttt{/usr/bin/clang -O3 -mcpu=apple-m1 -pthread -std=c11 -Wall -Wextra} ($0$ warnings) and executed on an Apple M1 Pro ($8$ cores).
+
+\subsection{Exactness Validation ($350/350$ Targets, Zero Overflows)}
+
+\begin{itemize}
+  \item \textbf{Singular Cross-Check ($150/150$):} Across $q = 103$ ($B=7\in\Fq$), $q = 271$ (sextic twist $B'=u$), and $q = 2113$ (general twist $B' = 327 + 517u + 1611u^2 \in \Fqt$), both \texttt{barrett\_neon4} and \texttt{mont\_neon4} matched Singular on $150/150$ targets ($294$ verified roots, $12$ verified cubic splits).
+  \item \textbf{$24$--$30$-Bit Large-Prime Validation ($200/200$):} Across $50$ real $E(\Fqt)$ targets per prime for $q \in \{2^{24}-3,\, 2^{28}+3,\, 2^{29}-43,\, 2^{30}-105\}$ (covering base curves, sextic twists, and dense twists), both NEON4x engines matched the $64$-bit/\texttt{u128} $20\times 20$ reference \texttt{scalar20} on $200/200$ targets ($205$ roots, $18$ splits, $200/200$ \texttt{schur=1}, $200/200$ \texttt{det\_deg=64}, $0$ fiber fallbacks, $0$ overflows).
+\end{itemize}
+
+\subsection{Head-to-Head $24$--$30$-Bit Solver Performance}
+
+Table~\ref{tab:bench_primes} compares \texttt{scalar20}, \texttt{barrett\_neon4}, and \texttt{mont\_neon4}. At the full $30$-bit prime $q = 2^{30}-105$, \texttt{mont\_neon4} achieves $104.09\,\mu\mathrm{s}$ (1 core) and $19.68\,\mu\mathrm{s}$ per target (8 cores), delivering a $3.79\times$ single-core speedup ($20.0\times$ on 8 cores) over \texttt{scalar20} and beating \texttt{barrett\_neon4} by $1.16\times$ ($16.5\%$).
+
+\begin{table}[t]
+\centering
+\caption{Head-to-head $24$--$30$-bit $\SymS$ solver latencies ($\mu\mathrm{s}$/target, Apple M1 Pro, $50$ targets/prime, $200/200$ exact match vs.\ \texttt{scalar20}, $0$ overflows).}
+\label{tab:bench_primes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Prime ($q < 2^{30}, q\equiv 1\bmod 3$) & \texttt{sc20} 1c & \texttt{Barr} 1c & \texttt{Barr} 8c & \textbf{\texttt{Mont} 1c} & \textbf{\texttt{Mont} 8c} & \texttt{Mont}/\texttt{sc20} & \texttt{Mont}/\texttt{Barr} \\
+\midrule
+24-bit ($2^{24}-3$, $B=7$)        & $360.52$ & $104.07$ & $19.10$ & $\mathbf{94.86}$  & $\mathbf{16.56}$ & $3.80\times / 21.8\times$ & $1.10\times$ \\
+28-bit ($2^{28}+3$, $B'=u$)       & $378.56$ & $114.01$ & $20.00$ & $\mathbf{97.89}$  & $\mathbf{17.95}$ & $3.87\times / 21.1\times$ & $1.16\times$ \\
+29-bit ($2^{29}-43$, gen.\ $B'$)  & $382.58$ & $114.48$ & $20.91$ & $\mathbf{102.06}$ & $\mathbf{17.03}$ & $3.75\times / 22.5\times$ & $1.12\times$ \\
+\textbf{30-bit ($2^{30}-105$, $B=7$)} & $\mathbf{394.50}$ & $\mathbf{121.23}$ & $\mathbf{20.55}$ & $\mathbf{104.09}$ & $\mathbf{19.68}$ & $\mathbf{3.79\times / 20.0\times}$ & $\mathbf{1.16\times}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Native $30$-Bit Hardware Constants and Extrapolation-Free Crossover}
+
+To eliminate small-prime extrapolation bias entirely, we benchmarked all three ECDLP kernels on the exact same $30$-bit prime $q = 2^{30}-105$ and $90$-bit curve $E(\Fqt): y^2 = x^3 + 7$ of order $\#E = 1{,}237{,}939{,}676{,}115{,}197{,}126{,}338{,}198{,}516 \approx 2^{90}$:
+\begin{itemize}
+  \item \textbf{$6$-fold batch-affine ($K=64$) Pollard Rho~\cite{pollard1978} over $\Fqt$:} Scalar signed Montgomery measures $150.93\,\mathrm{ns/op}$ (1c) and $28.75\,\mathrm{ns/op}$ (8c); branchless NEON4x signed Montgomery measures $37.66\,\mathrm{ns/op}$ (1c) and $6.90\,\mathrm{ns/op}$ (8c)---a $4.01\times$ SIMD speedup, verified on-curve (\texttt{all\_points\_on\_curve = true}) over $8\mathrm{M}$--$16\mathrm{M}$ steps.
+  \item \textbf{$90$-bit \texttt{u128} CSR Wiedemann~\cite{wiedemann1986} SpMV ($w=28$):} In-L2 ($S = 65{,}536$, $1\,\mathrm{MB}$ vector, $55\mathrm{M}$ nnz) measures $2.48\,\mathrm{ns/op}$ (1c) and $0.575\,\mathrm{ns/op}$ (8c); realistic DRAM-resident ($S = 1{,}048{,}576$, $16\,\mathrm{MB}$ vector, $352\mathrm{M}$ nnz) measures $26.38\,\mathrm{ns/op}$ (1c) and $2.90\,\mathrm{ns/op}$ (8c).
+\end{itemize}
+
+Following the standard DLPV cost model for $j=0$ curves ($M = q/6$, $\bar{w} \approx 1.399\ln M$), optimal factor-base pruning $S = \big(\frac{2.179 M^2 t_S}{2\cdot 2.833 \bar{w} t_W}\big)^{1/3}$ balances relation search and Wiedemann linear algebra at $T_{\mathrm{DLPV}}(q) \propto M^{4/3} t_S^{2/3} t_W^{1/3}$, whereas $6$-fold Pollard Rho requires $T_{\mathrm{Rho}}(q) = 1.093\sqrt{\pi q^3/12}\,t_{\mathrm{rho}}$. Equating $T_{\mathrm{DLPV}}(q^*) = T_{\mathrm{Rho}}(q^*)$ yields the exact sensitivity law
+\begin{equation}
+  q^* \propto \frac{t_S^4\, t_W^2}{t_{\mathrm{rho}}^6}, \qquad
+  r^* = (q^*)^3 \propto \frac{t_S^{12}\, t_W^6}{t_{\mathrm{rho}}^{18}}.
+  \label{eq:sensitivity}
+\end{equation}
+Thus every $2\times$ increase in $t_S$ shifts $\log_2 r^*$ upward by $+12$ bits, every $2\times$ increase in $t_W$ shifts it by $+6$ bits, and every $2\times$ speedup in $t_{\mathrm{rho}}$ shifts it upward by $+18$ bits.
+
+\begin{table}[t]
+\centering
+\caption{Extrapolation-free $30$-bit DLPV vs.\ $6$-fold Pollard Rho crossover table, calibrated natively at $q = 2^{30}-105$ ($r \approx 2^{90}$) on Apple M1 Pro.}
+\label{tab:crossover}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Scenario (Native $q=2^{30}-105$ / $r\approx 2^{90}$ Hardware) & $t_S$ ($\mu$s) & $t_W$ (ns) & $t_{\mathrm{rho}}$ (ns) & $\log_2 q^*$ & $\log_2 r^*$ (bit) & $<100$b? \\
+\midrule
+A1.\ Mont30 1v1 vs.\ Scalar Rho + L2 Wied       & $104.09$ & $2.48$  & $150.93$ & $32.99$ & $\mathbf{98.96}$  & Yes \\
+A2.\ Mont30 8v8 vs.\ Scalar Rho + L2 Wied       & $19.68$  & $0.575$ & $28.75$  & $33.57$ & $100.70$          & No \\
+B1.\ Mont30 8v8 vs.\ Scalar Rho + DRAM Wied     & $19.68$  & $2.90$  & $28.75$  & $38.68$ & $\mathbf{116.03}$ & No \\
+B2.\ Mont30 1v1 vs.\ Scalar Rho + DRAM Wied     & $104.09$ & $26.38$ & $150.93$ & $40.44$ & $\mathbf{121.33}$ & No \\
+B3.\ Mont30 1v1 vs.\ Ref.\ Constants (Abyss-1)  & $104.09$ & $10.85$ & $114.94$ & $40.22$ & $120.66$          & No \\
+C1.\ SIMD-vs-SIMD 1v1 (NEON4 Rho + L2 Wied)     & $104.09$ & $2.48$  & $37.66$  & $46.04$ & $138.11$          & No \\
+C2.\ SIMD-vs-SIMD 8v8 (NEON4 Rho + L2 Wied)     & $19.68$  & $0.575$ & $6.90$   & $46.96$ & $140.88$          & No \\
+\textbf{C3.\ Strict 8v8 (NEON4 Rho + DRAM Wied)} & $\mathbf{19.68}$  & $\mathbf{2.90}$  & $\mathbf{6.90}$   & $\mathbf{51.94}$ & $\mathbf{155.81}$ & \textbf{No} \\
+\textbf{C4.\ Strict 1v1 (NEON4 Rho + DRAM Wied)} & $\mathbf{104.09}$ & $\mathbf{26.38}$ & $\mathbf{37.66}$  & $\mathbf{53.30}$ & $\mathbf{159.91}$ & \textbf{No} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Honest Correction of $16$-Bit Extrapolation.}
+Table~\ref{tab:crossover} exposes why extrapolating $12$--$14$-bit \texttt{uint16x8\_t} timings ($17.5$--$18.1\,\mu\mathrm{s}$, yielding an apparent $87.3$-bit crossover) to the $90$--$100$-bit regime is invalid. Transitioning to genuine overflow-free $30$-bit arithmetic increases $t_S$ by $5.95\times$ ($17.5\,\mu\mathrm{s} \to 104.09\,\mu\mathrm{s}$), shifting $\log_2 r^*$ upward by $+12\log_2(5.95) \approx +30.9$ bits. While a narrow sub-$100$-bit crossover ($98.96$ bits) still occurs in the idealized A1 regime (scalar Rho + L2-resident Wiedemann), realistic DRAM-bound Wiedemann ($S^* \sim 10^8$) places the scalar-Rho crossover at $\mathbf{116.03\text{--}121.33}$ bits (B1--B2). Most decisively, when Pollard Rho is granted the exact same NEON4x signed Montgomery vectorization ($4.01\times$ faster, shifting $\log_2 r^*$ by $+18\log_2(4.01) \approx +36$ bits), the true SIMD-vs-SIMD crossover rises to $\mathbf{155.81\text{--}159.91}$ bits (C3--C4).
+
+\section{Formal Verification in Pure Lean~4.36.0}
+\label{sec:lean}
+
+To preclude subtle off-by-one overflow bugs or algebraic oversights, we formalized our core results in pure Lean~4.36.0 with \emph{zero Mathlib dependencies}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms (audited mechanically via \texttt{\#print axioms} in \texttt{AuditAxioms.lean}).
+
+\begin{theorem}[Machine-Checked Formal Verification Summary]
+\label{thm:lean_summary}
+Under \texttt{lake build}, our Lean~4.36.0 module \texttt{ThirtyBitSchurAndJNonzero.lean} proves $22$ public theorems using only Lean's standard logical kernel axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), summarized in Table~\ref{tab:lean}. Together with the companion \texttt{orig1} module (\texttt{DixonSchurTwists.lean}, $24$ public theorems establishing symbolic $2\times 2$/$3\times 3$/$4\times 4$ Schur determinant invariance, $\det_4(B) = \Pf(B)^2$, $3$-stage root preservation, sextic twist Weil projection, and $16$-bit NEON bounds), the complete formalization comprises $46$ verified zero-Mathlib theorems.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Summary of the $22$ zero-Mathlib Lean~4.36.0 theorems in \texttt{ThirtyBitSchurAndJNonzero.lean} ($0$ \texttt{sorry}, $0$ custom axioms).}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.6cm}c>{\raggedright\arraybackslash}p{11.0cm}@{}}
+\toprule
+Category & Count & Verified Public Theorems \\
+\midrule
+30-Bit Montgomery / Barrett \& Euclidean Overflow-Freedom & $10$ &
+\texttt{mont\_divisible\_by\_R}, \texttt{mont\_congruence\_exact}, \texttt{mont\_halving\_sub\_identity},
+\texttt{mont\_mul\_range\_strict} ($4|c|<3q$), \texttt{mont\_mul\_range\_relaxed} ($|c|<q$),
+\texttt{mont\_qdmulh\_no\_saturation}, \texttt{mont\_gauss12\_lazy\_i64\_no\_overflow} ($<2^{63}$),
+\texttt{mont\_gauss12\_output\_bound} ($|c|<2q$), \texttt{barrett\_gauss12\_u64\_no\_overflow},
+\texttt{euclid\_30bit\_int32\_no\_overflow}. \\[4pt]
+Universal Weierstrass \& Pfaffian--Schur & $7$ &
+\texttt{syms4\_hom4\_e1\_zero\_AB\_invariant}, \texttt{skew4\_pfaffian\_universal\_identity},
+\texttt{syms4\_term\_sparsity\_j0\_vs\_general} ($49 < 59 < 143$),
+\texttt{static\_schur\_maximality\_pigeonhole} ($r_0 = 8$), \texttt{schur\_degree\_budget\_universal},
+\texttt{mode\_degeneration\_comparison}, \texttt{primes\_24b\_to\_30bit\_admissible}. \\[4pt]
+30-Bit Crossover \& AM-GM Bounds & $5$ &
+\texttt{dlpv\_crossover\_exact\_sensitivity\_law} ($t_S^{12} t_W^6 / t_{\mathrm{rho}}^{18}$),
+\texttt{mont30\_beats\_barrett\_and\_scalar20}, \texttt{crossover\_30bit\_scalar\_rho\_l2\_sub100},
+\texttt{crossover\_30bit\_neon4\_rho\_beats\_dlpv\_at\_100bit} ($4(x+y)^3 \ge 27 x^2 y$),
+\texttt{crossover\_30bit\_simd\_vs\_simd\_numeric\_and\_shift}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In particular, Theorem~21 proves the exact $3$-term AM-GM identity $4(x+y)^3 - 27 x^2 y = (x-2y)^2(4x+y) \ge 0$ over $\mathbb{N}$ to certify that for \emph{every} factor-base pruning parameter $S > 0$, $T_{\mathrm{DLPV}}(S) > 7\,T_{\mathrm{Rho,NEON4}}$ (1v1) and $> 6\,T_{\mathrm{Rho,NEON4}}$ (8v8) at $r = 2^{100}$, providing a rigorous, parameter-free lower-bound proof that SIMD Pollard Rho strictly dominates DLPV at $100$ bits.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have established that the $20\times 20 \to 12\times 12$ block-lower-triangular skew-symmetric Pfaffian--Schur collapse of the Semaev $S_4$ KSY Dixon matrix is a universal degree-filtration theorem across all short Weierstrass elliptic curves and generic degree-$(4,4,4)$ systems, with maximal static rank $r_0 = 8$, exact $(A,B)$-invariance in \texttt{mode=1}, and zero spurious factors. Combining this algebraic reduction with a $5$-instruction overflow-free $30$-bit ARM64 NEON4x signed Montgomery engine delivers $104.09\,\mu\mathrm{s}$ (1c) / $19.68\,\mu\mathrm{s}$ (8c) at $q = 2^{30}-105$ with $350/350$ verified exactness and $46$ machine-checked Lean~4.36.0 theorems. At the same time, native $30$-bit hardware calibration of all three ECDLP kernels provides a transparent, extrapolation-free security benchmark: realistic DRAM-bound DLPV crosses scalar Pollard Rho at $116.0$--$121.3$ bits and SIMD-accelerated Pollard Rho at $155.8$--$159.9$ bits. All C11 source code, SageMath/Singular scripts, raw JSON metrics, and Lean~4.36.0 proofs are released in the accompanying self-contained repository.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

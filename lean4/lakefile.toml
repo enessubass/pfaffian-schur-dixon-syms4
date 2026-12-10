@@ -1,0 +1,12 @@
+name = "pfaffian_schur_dixon"
+version = "1.0.0"
+defaultTargets = ["DixonSchurTwists", "ThirtyBitSchurAndJNonzero", "AuditAxioms"]
+
+[[lean_lib]]
+name = "DixonSchurTwists"
+
+[[lean_lib]]
+name = "ThirtyBitSchurAndJNonzero"
+
+[[lean_lib]]
+name = "AuditAxioms"

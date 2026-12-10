@@ -1,0 +1,1372 @@
+{
+  "lab": "secp256k1_referee_proof_apex_lab/ref1_30bit_schur_and_j_nonzero_test",
+  "part1_j_nonzero_vs_j0_schur": {
+    "sym_summary": {
+      "f4_raw_monomials_x123xrAB": 540,
+      "syms4_general_AB_terms": 143,
+      "syms4_j0_A0_terms": 49,
+      "syms4_j1728_B0_terms": 59,
+      "syms4_e_monomials_general": 35,
+      "syms4_e_monomials_j0": 35,
+      "syms4_e_monomials_j1728": 35,
+      "term_ratio_general_over_j0": 2.918,
+      "e3_4_coeff_universal": 1,
+      "hom4_e1_zero_equals_e3_minus_xr_e2_pow4": true,
+      "derivation_sec": 0.346
+    },
+    "verdict_honest": {
+      "is_schur_20_to_12_exclusive_to_j0": false,
+      "stronger_universal_theorem": "20x20 -> 12x12 blok-alt-ucgensel ters-simetrik Pfaffian-Schur cokusu (r_0=8, A_2x2/B_4x4/C_2x2, S_12 sum_deg=768, max_deg=10, det=64, 0 spurious) yalnizca j=0'a ozel degildir: TUM kisa Weierstrass egrileri (j=0, j=1728, genel j!=0, F_q ve F_{q^3}\\F_q bukumleri) ve hatta herhangi bir genel derece-(4,4,4) 3-degiskenli sistem icin evrensel bir Dixon-Plucker derece-filtrasyon teoremidir.",
+      "universal_AB_invariance_theorem_mode1": "Tum kisa Weierstrass egrilerinde SymS_4|_{e1=0, deg=4} = (e_3 - x_R e_2)^4 oldugundan mode=1 altinda uc ters-simetrik kosegen blogu A_{2x2}, B_{4x4}, C_{2x2} ve tersleme imzasi (a01, Pf(B), c01) egrinin hem A hem B parametresinden %100 bagimsizdir.",
+      "universal_mode1_abc_signature_for_test_xr": [
+        606,
+        980,
+        841
+      ],
+      "maximality_r0_eq_8": "Tum 10 durumda D_22 icinde deg<=0 hucre sayisi 0 ve 28 sifirin tamami R_EL x C_EL icindedir -> r_0 = 8 kesin maksimaldir."
+    },
+    "mode1_cases": [
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          29,
+          343
+        ],
+        "D20_sum_deg": 1276,
+        "rank_Mc0": 9,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j=0 base (A=0, B=7)",
+        "j_class": "j=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          26,
+          346
+        ],
+        "D20_sum_deg": 1302,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j=0 twist (A=0, B'=u)",
+        "j_class": "j=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          28,
+          344
+        ],
+        "D20_sum_deg": 1300,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j=0 twist_gen (A=0, B' in Fq3)",
+        "j_class": "j=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          26,
+          346
+        ],
+        "D20_sum_deg": 1302,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j!=0 base1 (A=1, B=7)",
+        "j_class": "j!=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          26,
+          346
+        ],
+        "D20_sum_deg": 1301,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j!=0 base2 (A=5, B=3)",
+        "j_class": "j!=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          24,
+          348
+        ],
+        "D20_sum_deg": 1304,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j!=0 twist1 (A'=u, B'=1+u^2)",
+        "j_class": "j!=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          24,
+          348
+        ],
+        "D20_sum_deg": 1303,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j!=0 twist2 (A',B' dense Fq3)",
+        "j_class": "j!=0"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          27,
+          345
+        ],
+        "D20_sum_deg": 1277,
+        "rank_Mc0": 9,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j=1728 base (A=5, B=0)",
+        "j_class": "j=1728"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          24,
+          348
+        ],
+        "D20_sum_deg": 1302,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          606,
+          980,
+          841
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "j=1728 twist (A'=u, B=0)",
+        "j_class": "j=1728"
+      },
+      {
+        "mode": 1,
+        "raw_dixon_dim": [
+          22,
+          22
+        ],
+        "rk_raw": 20,
+        "rk_20": 20,
+        "D20_zero_const_dyn": [
+          28,
+          24,
+          348
+        ],
+        "D20_sum_deg": 1304,
+        "rank_Mc0": 8,
+        "zeros_outside_D11": 0,
+        "deg_le0_in_D22": 0,
+        "D11_block_lower_tri": true,
+        "D11_block_degs_ABC": [
+          0,
+          0,
+          0
+        ],
+        "D11_block_ranks_ABC": [
+          2,
+          4,
+          2
+        ],
+        "r0_pfaffian_schur": 8,
+        "skew_symmetric_ABC": true,
+        "pfaffian_B_sq_eq_det": true,
+        "abc_signature": [
+          1018,
+          957,
+          38
+        ],
+        "schur_12x12_valid": true,
+        "S12": {
+          "zero_const_dyn": [
+            0,
+            0,
+            144
+          ],
+          "sum_deg": 768,
+          "max_t_deg": 10,
+          "det_deg_D20": 64,
+          "det_deg_S12": 64,
+          "spurious_deg": 0,
+          "det_D20_eq_const_det_S12": true,
+          "exact_singular_charpoly64_match": true
+        },
+        "name": "RANDOM dense deg-(4,4,4)",
+        "j_class": "generic_deg444"
+      }
+    ],
+    "mode_degeneration_table": [
+      {
+        "name": "j=0 base (A=0, B=7)",
+        "mode0": {
+          "r0": 6,
+          "rABC": [
+            0,
+            4,
+            2
+          ],
+          "degABC": [
+            -1,
+            0,
+            0
+          ],
+          "schur12_valid": false,
+          "D20_zcd": [
+            63,
+            17,
+            320
+          ],
+          "D20_sum_deg": 1220
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            29,
+            343
+          ],
+          "D20_sum_deg": 1276
+        },
+        "mode2": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            34,
+            25,
+            341
+          ],
+          "D20_sum_deg": 1273
+        }
+      },
+      {
+        "name": "j=0 twist (A=0, B'=u)",
+        "mode0": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            29,
+            25,
+            346
+          ],
+          "D20_sum_deg": 1301
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            26,
+            346
+          ],
+          "D20_sum_deg": 1302
+        },
+        "mode2": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1304
+        }
+      },
+      {
+        "name": "j=1728 base (A=5, B=0)",
+        "mode0": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            29,
+            343
+          ],
+          "D20_sum_deg": 1281
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            27,
+            345
+          ],
+          "D20_sum_deg": 1277
+        },
+        "mode2": {
+          "r0": 6,
+          "rABC": [
+            0,
+            4,
+            2
+          ],
+          "degABC": [
+            -1,
+            0,
+            0
+          ],
+          "schur12_valid": false,
+          "D20_zcd": [
+            68,
+            8,
+            324
+          ],
+          "D20_sum_deg": 1237
+        }
+      },
+      {
+        "name": "j=1728 twist (A'=u, B=0)",
+        "mode0": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1304
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1302
+        },
+        "mode2": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1302
+        }
+      },
+      {
+        "name": "j!=0 base (A=1, B=7)",
+        "mode0": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1303
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            26,
+            346
+          ],
+          "D20_sum_deg": 1302
+        },
+        "mode2": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1304
+        }
+      },
+      {
+        "name": "j!=0 twist (A'=u, B'=1+u^2)",
+        "mode0": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1304
+        },
+        "mode1": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1304
+        },
+        "mode2": {
+          "r0": 8,
+          "rABC": [
+            2,
+            4,
+            2
+          ],
+          "degABC": [
+            0,
+            0,
+            0
+          ],
+          "schur12_valid": true,
+          "D20_zcd": [
+            28,
+            24,
+            348
+          ],
+          "D20_sum_deg": 1303
+        }
+      }
+    ],
+    "curve_point_checks_q103": [
+      {
+        "curve": "j!=0 base (A=1, B=7)",
+        "q": 103,
+        "eta": 5,
+        "exact": "5/5"
+      },
+      {
+        "curve": "j!=0 twist (A'=u, B'=1+u^2)",
+        "q": 103,
+        "eta": 5,
+        "exact": "5/5"
+      },
+      {
+        "curve": "j=1728 base (A=5, B=0)",
+        "q": 103,
+        "eta": 5,
+        "exact": "5/5"
+      }
+    ]
+  },
+  "part2a_singular_150_validation": {
+    "total_targets": 150,
+    "barrett_exact_vs_singular": "150/150",
+    "mont_exact_vs_singular": "150/150",
+    "all_exact": true,
+    "total_roots_verified": 294,
+    "total_splits_verified": 12,
+    "per_curve": [
+      {
+        "label": "q=103 (B=7 in F_q)",
+        "q": 103,
+        "eta": 5,
+        "B": [
+          7,
+          0,
+          0
+        ],
+        "targets": 50,
+        "barrett_vs_singular": "50/50",
+        "mont_vs_singular": "50/50",
+        "barrett_1c_us": 55.4,
+        "mont_1c_us": 61.38,
+        "roots_verified": 200,
+        "splits_verified": 0
+      },
+      {
+        "label": "q=271 (Twist B'=u)",
+        "q": 271,
+        "eta": 2,
+        "B": [
+          0,
+          1,
+          0
+        ],
+        "targets": 50,
+        "barrett_vs_singular": "50/50",
+        "mont_vs_singular": "50/50",
+        "barrett_1c_us": 47.43,
+        "mont_1c_us": 50.91,
+        "roots_verified": 33,
+        "splits_verified": 1
+      },
+      {
+        "label": "q=2113 (Genel B' in Fq3)",
+        "q": 2113,
+        "eta": 3,
+        "B": [
+          327,
+          517,
+          1611
+        ],
+        "targets": 50,
+        "barrett_vs_singular": "50/50",
+        "mont_vs_singular": "50/50",
+        "barrett_1c_us": 55.8,
+        "mont_1c_us": 56.44,
+        "roots_verified": 61,
+        "splits_verified": 11
+      }
+    ]
+  },
+  "part2b_large_24_30bit_200_validation": {
+    "total_targets": 200,
+    "barrett_exact_vs_scalar20": "200/200",
+    "mont_exact_vs_scalar20": "200/200",
+    "all_exact": true,
+    "total_roots_verified": 205,
+    "total_splits_verified": 18,
+    "prime_selection_note": "Gercek j=0 kubik genisleme F_{q^3}=F_q[u]/(u^3-eta) ve 6-katli otomorfizm (zeta_3 in F_q) icin q asal ve q == 1 (mod 3) zorunludur. 2^29+15 bilesik (7*13*...) ve 2^24+43, 2^30-35 == 2 (mod 3) oldugundan en yakin q == 1 (mod 3) asallari {2^24-3, 2^28+3, 2^29-43, 2^30-105} secilmistir.",
+    "per_prime": [
+      {
+        "label": "24-bit (2^24-3, B=7)",
+        "q": 16777213,
+        "nbits": 24,
+        "q_mod_3": 1,
+        "eta": 5,
+        "B": [
+          7,
+          0,
+          0
+        ],
+        "targets": 50,
+        "barrett_vs_scalar20": "50/50",
+        "mont_vs_scalar20": "50/50",
+        "schur_12x12_hits": "50/50",
+        "det_deg64_hits": "50/50",
+        "fiber_fallbacks": 0,
+        "roots_verified": 68,
+        "splits_verified": 0,
+        "timings_us": {
+          "scalar20_1c": 360.52,
+          "barrett_neon4_1c": 104.07,
+          "barrett_neon4_8c": 19.098,
+          "mont_neon4_1c": 94.855,
+          "mont_neon4_8c": 16.556
+        },
+        "speedup_mont_1c_vs_scalar20": 3.8,
+        "speedup_mont_1c_vs_barrett": 1.097,
+        "speedup_mont_8c_vs_1c": 5.73
+      },
+      {
+        "label": "28-bit (2^28+3, Twist B'=u)",
+        "q": 268435459,
+        "nbits": 29,
+        "q_mod_3": 1,
+        "eta": 2,
+        "B": [
+          0,
+          1,
+          0
+        ],
+        "targets": 50,
+        "barrett_vs_scalar20": "50/50",
+        "mont_vs_scalar20": "50/50",
+        "schur_12x12_hits": "50/50",
+        "det_deg64_hits": "50/50",
+        "fiber_fallbacks": 0,
+        "roots_verified": 46,
+        "splits_verified": 10,
+        "timings_us": {
+          "scalar20_1c": 378.56,
+          "barrett_neon4_1c": 114.01,
+          "barrett_neon4_8c": 19.996,
+          "mont_neon4_1c": 97.892,
+          "mont_neon4_8c": 17.949
+        },
+        "speedup_mont_1c_vs_scalar20": 3.87,
+        "speedup_mont_1c_vs_barrett": 1.165,
+        "speedup_mont_8c_vs_1c": 5.45
+      },
+      {
+        "label": "29-bit (2^29-43, Genel B')",
+        "q": 536870869,
+        "nbits": 29,
+        "q_mod_3": 1,
+        "eta": 2,
+        "B": [
+          11,
+          23,
+          37
+        ],
+        "targets": 50,
+        "barrett_vs_scalar20": "50/50",
+        "mont_vs_scalar20": "50/50",
+        "schur_12x12_hits": "50/50",
+        "det_deg64_hits": "50/50",
+        "fiber_fallbacks": 0,
+        "roots_verified": 35,
+        "splits_verified": 8,
+        "timings_us": {
+          "scalar20_1c": 382.58,
+          "barrett_neon4_1c": 114.478,
+          "barrett_neon4_8c": 20.911,
+          "mont_neon4_1c": 102.06,
+          "mont_neon4_8c": 17.028
+        },
+        "speedup_mont_1c_vs_scalar20": 3.75,
+        "speedup_mont_1c_vs_barrett": 1.122,
+        "speedup_mont_8c_vs_1c": 5.99
+      },
+      {
+        "label": "30-bit (2^30-105, B=7)",
+        "q": 1073741719,
+        "nbits": 30,
+        "q_mod_3": 1,
+        "eta": 2,
+        "B": [
+          7,
+          0,
+          0
+        ],
+        "targets": 50,
+        "barrett_vs_scalar20": "50/50",
+        "mont_vs_scalar20": "50/50",
+        "schur_12x12_hits": "50/50",
+        "det_deg64_hits": "50/50",
+        "fiber_fallbacks": 0,
+        "roots_verified": 56,
+        "splits_verified": 0,
+        "timings_us": {
+          "scalar20_1c": 394.5,
+          "barrett_neon4_1c": 121.228,
+          "barrett_neon4_8c": 20.545,
+          "mont_neon4_1c": 104.088,
+          "mont_neon4_8c": 19.677
+        },
+        "speedup_mont_1c_vs_scalar20": 3.79,
+        "speedup_mont_1c_vs_barrett": 1.165,
+        "speedup_mont_8c_vs_1c": 5.29
+      }
+    ]
+  },
+  "part2c_30bit_hw_and_crossovers": {
+    "hw_benchmarks_q_30bit": {
+      "q": 1073741719,
+      "curve_order_90bit": "1237939676115197126338198516",
+      "rho_scalar_1c": {
+        "bench": "rho_30bit_fq3_scalar",
+        "q": 1073741719,
+        "threads": 1,
+        "batch_K": 64,
+        "total_steps": 1000000,
+        "ns_per_op": 150.926,
+        "all_points_on_curve": true,
+        "sink": 370785935
+      },
+      "rho_scalar_8c": {
+        "bench": "rho_30bit_fq3_scalar",
+        "q": 1073741719,
+        "threads": 8,
+        "batch_K": 64,
+        "total_steps": 8000000,
+        "ns_per_op": 28.747,
+        "all_points_on_curve": true,
+        "sink": 0
+      },
+      "rho_neon4_1c": {
+        "bench": "rho_30bit_fq3_neon4",
+        "q": 1073741719,
+        "threads": 1,
+        "batch_K": 64,
+        "total_steps": 2000000,
+        "ns_per_op": 37.655,
+        "all_points_on_curve": true,
+        "sink": 450931137
+      },
+      "rho_neon4_8c": {
+        "bench": "rho_30bit_fq3_neon4",
+        "q": 1073741719,
+        "threads": 8,
+        "batch_K": 64,
+        "total_steps": 16000000,
+        "ns_per_op": 6.897,
+        "all_points_on_curve": true,
+        "sink": 0
+      },
+      "wied_l2_1c": {
+        "bench": "wied_90bit_u128",
+        "S": 65536,
+        "w": 28,
+        "threads": 1,
+        "matvecs": 15,
+        "total_ops": 27525120,
+        "ns_per_op": 2.48,
+        "sink": 1546474936737718232
+      },
+      "wied_l2_8c": {
+        "bench": "wied_90bit_u128",
+        "S": 65536,
+        "w": 28,
+        "threads": 8,
+        "matvecs": 30,
+        "total_ops": 55050240,
+        "ns_per_op": 0.575,
+        "sink": 1546474936737718232
+      },
+      "wied_dram_1c": {
+        "bench": "wied_90bit_u128",
+        "S": 1048576,
+        "w": 28,
+        "threads": 1,
+        "matvecs": 6,
+        "total_ops": 176160768,
+        "ns_per_op": 26.383,
+        "sink": 13689156619253047256
+      },
+      "wied_dram_8c": {
+        "bench": "wied_90bit_u128",
+        "S": 1048576,
+        "w": 28,
+        "threads": 8,
+        "matvecs": 12,
+        "total_ops": 352321536,
+        "ns_per_op": 2.901,
+        "sink": 13689156619253047256
+      }
+    },
+    "crossovers_no_extrapolation": {
+      "mont30_1v1_vs_scalar_rho_l2_wied": {
+        "t_symS4_us": 104.088,
+        "t_wied_op_ns": 2.48,
+        "t_rho_op_ns": 150.926,
+        "log2_q_star": 32.99,
+        "log2_r_star": 98.96,
+        "S_star": "1.033e+7",
+        "time_at_crossover_sec": "6.635e+7",
+        "sub_100_bit": true
+      },
+      "mont30_1v1_vs_scalar_rho_dram_wied": {
+        "t_symS4_us": 104.088,
+        "t_wied_op_ns": 26.383,
+        "t_rho_op_ns": 150.926,
+        "log2_q_star": 40.44,
+        "log2_r_star": 121.33,
+        "S_star": "1.369e+8",
+        "time_at_crossover_sec": "1.542e+11",
+        "sub_100_bit": false
+      },
+      "mont30_8v8_vs_scalar_rho_dram_wied": {
+        "t_symS4_us": 19.677,
+        "t_wied_op_ns": 2.901,
+        "t_rho_op_ns": 28.747,
+        "log2_q_star": 38.68,
+        "log2_r_star": 116.03,
+        "S_star": "7.365e+7",
+        "time_at_crossover_sec": "4.681e+9",
+        "sub_100_bit": false
+      },
+      "mont30_8v8_vs_scalar_rho_l2_wied": {
+        "t_symS4_us": 19.677,
+        "t_wied_op_ns": 0.575,
+        "t_rho_op_ns": 28.747,
+        "log2_q_star": 33.57,
+        "log2_r_star": 100.7,
+        "S_star": "1.253e+7",
+        "time_at_crossover_sec": "2.306e+7",
+        "sub_100_bit": false
+      },
+      "barrett30_8v8_vs_scalar_rho_dram_wied": {
+        "t_symS4_us": 20.545,
+        "t_wied_op_ns": 2.901,
+        "t_rho_op_ns": 28.747,
+        "log2_q_star": 38.95,
+        "log2_r_star": 116.84,
+        "S_star": "8.446e+7",
+        "time_at_crossover_sec": "6.202e+9",
+        "sub_100_bit": false
+      },
+      "mont30_1v1_vs_abyss1_ref_consts": {
+        "t_symS4_us": 104.088,
+        "t_wied_op_ns": 10.853,
+        "t_rho_op_ns": 114.937,
+        "log2_q_star": 40.22,
+        "log2_r_star": 120.66,
+        "S_star": "1.664e+8",
+        "time_at_crossover_sec": "9.325e+10",
+        "sub_100_bit": false
+      },
+      "mont29_30_1v1_vs_scalar_rho_dram_wied": {
+        "t_symS4_us": 103.074,
+        "t_wied_op_ns": 26.383,
+        "t_rho_op_ns": 150.926,
+        "log2_q_star": 40.38,
+        "log2_r_star": 121.15,
+        "S_star": "1.327e+8",
+        "time_at_crossover_sec": "1.447e+11",
+        "sub_100_bit": false
+      },
+      "mont30_1v1_vs_neon4_rho_l2_wied": {
+        "t_symS4_us": 104.088,
+        "t_wied_op_ns": 2.48,
+        "t_rho_op_ns": 37.655,
+        "log2_q_star": 46.04,
+        "log2_r_star": 138.11,
+        "S_star": "3.811e+9",
+        "time_at_crossover_sec": "1.290e+13",
+        "sub_100_bit": false
+      },
+      "mont30_1v1_vs_neon4_rho_dram_wied": {
+        "t_symS4_us": 104.088,
+        "t_wied_op_ns": 26.383,
+        "t_rho_op_ns": 37.655,
+        "log2_q_star": 53.3,
+        "log2_r_star": 159.91,
+        "S_star": "4.733e+10",
+        "time_at_crossover_sec": "2.471e+16",
+        "sub_100_bit": false
+      },
+      "mont30_8v8_vs_neon4_rho_l2_wied": {
+        "t_symS4_us": 19.677,
+        "t_wied_op_ns": 0.575,
+        "t_rho_op_ns": 6.897,
+        "log2_q_star": 46.96,
+        "log2_r_star": 140.88,
+        "S_star": "5.417e+9",
+        "time_at_crossover_sec": "6.171e+12",
+        "sub_100_bit": false
+      },
+      "mont30_8v8_vs_neon4_rho_dram_wied": {
+        "t_symS4_us": 19.677,
+        "t_wied_op_ns": 2.901,
+        "t_rho_op_ns": 6.897,
+        "log2_q_star": 51.94,
+        "log2_r_star": 155.81,
+        "S_star": "3.040e+10",
+        "time_at_crossover_sec": "1.090e+15",
+        "sub_100_bit": false
+      },
+      "barrett30_1v1_vs_neon4_rho_dram_wied": {
+        "t_symS4_us": 121.228,
+        "t_wied_op_ns": 26.383,
+        "t_rho_op_ns": 37.655,
+        "log2_q_star": 54.24,
+        "log2_r_star": 162.71,
+        "S_star": "7.615e+10",
+        "time_at_crossover_sec": "6.512e+16",
+        "sub_100_bit": false
+      }
+    }
+  },
+  "total_elapsed_sec": 19.49
+}

@@ -1,0 +1,13 @@
+build/
+lean4/.lake/
+*.sage.py
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+.DS_Store
+__pycache__/
