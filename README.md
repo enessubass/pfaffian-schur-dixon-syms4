@@ -113,10 +113,11 @@ sage sage/j_nonzero_vs_j0_schur.sage
 ## Citation
 
 ```bibtex
-@misc{pfaffian_schur_dixon_syms4_2026,
-  title  = {Universal 20x20 -> 12x12 Skew-Symmetric Pfaffian-Schur Reduction of the Semaev S_4 Dixon Matrix and Overflow-Free 30-Bit NEON Elimination over F_{q^3}},
-  author = {Pfaffian-Schur Dixon SymS4 Research Group},
-  year   = {2026},
-  note   = {Self-contained artifact with C11 ARM64 NEON4x implementation, SageMath/Singular scripts, and Lean 4.36.0 formal proofs}
+@misc{subas2026pfaffianschursyms4,
+  title        = {Universal $20\times 20 \to 12\times 12$ Skew-Symmetric Pfaffian--Schur Reduction of the Semaev $S_4$ Dixon Matrix and Overflow-Free 30-Bit NEON Elimination over $\mathbb{F}_{q^3}$},
+  author       = {Enes Subas},
+  year         = {2026},
+  howpublished = {\url{https://github.com/enessubass/pfaffian-schur-dixon-syms4}},
+  note         = {Self-contained artifact with C11 ARM64 NEON4x implementation, SageMath/Singular scripts, and 46 pure Lean 4.36.0 formal proofs}
 }
 ```
